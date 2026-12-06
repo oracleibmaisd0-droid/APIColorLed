@@ -1,29 +1,136 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="utf-8" />
-<link rel="icon" href="https://raw.githubusercontent.com/IMAGESARCH/Altavoz/refs/heads/main/Altavoz.png">
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>Alarma ~2700 Hz (modulada)</title>
-<style>
-  
-  @import url('https://fonts.cdnfonts.com/css/product-sans');
-  
-  
-  body { font-family: Product Sans; background: #0f1724; color: #e6eef8;
-         display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; }
-  .card { background: linear-gradient(180deg,#0b1220,#0a1a2b); padding:20px; border-radius:12px; box-shadow: 0 8px 30px rgba(2,6,23,.6); width: 360px; }
-  h1 { font-size:18px; margin:0 0 12px; }
-  label { display:block; font-size:13px; margin-top:12px; color:#bcd3f5; }
-  .row { display:flex; gap:8px; margin-top:12px; }
-  button { flex:1; padding:10px; border-radius:8px; border: none; cursor:pointer; font-weight:600; font-family: 'Product Sans', sans-serif; }
-  button#start { background:#ff6b6b; color:white; }
-  button#stop  { background:#374151; color:#e6eef8; }
-  input[type="range"] { width:100%; }
-  .hint { font-size:12px; color:#97b1db; margin-top:10px; }
-  .small { font-size:12px; color:#9fb0d8; }
-  footer { margin-top:14px; font-size:12px; color:#8ea8d6; text-align:center; }
-  
+    <meta charset="UTF-8">
+    <title>Selector de Color</title>
+    <link rel="icon" href="https://raw.githubusercontent.com/IMAGESARCH/Color/refs/heads/main/Color.png">
+    <link href="https://fonts.cdnfonts.com/css/product-sans" rel="stylesheet">
+    <style>
+        /* Estilos generales */
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            transition: background-color 0.5s ease-in-out; /* Suaviza el cambio de color */
+        }
+
+        /* Contenedor de botones de color */
+        .botones {
+            position: fixed;
+            top: 50px; /* Separado un poco del top para no solaparse con el botón de pantalla completa */
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 10px;
+            flex-direction: column;
+            align-items: center;
+        }
+
+/* Contenedor de botones de colores */
+.color-buttons {
+    display: flex;
+    gap: 10px;
+    width: min(100%, 390px);
+    box-sizing: border-box;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    padding: 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    touch-action: none;
+    user-select: none;
+    cursor: grab;
+}
+
+.color-buttons::-webkit-scrollbar {
+    display: none;
+}
+
+        /* Estilos de los botones */
+        .boton {
+            width: 50px;
+            height: 50px;
+            border: none;
+            cursor: pointer;
+            border-radius: 5px;
+            flex: 0 0 50px;
+        }
+
+        /* Colores de los botones */
+        .rojo { background-color: red; }
+        .naranja { background-color: orange; }
+        .amarillo { background-color: yellow; }
+        .verde { background-color: green; }
+        .azul { background-color: blue; }
+        
+        /* Botón multicolor con gradiente arcoíris */
+        .multicolor {
+            background: linear-gradient(90deg, red, orange, yellow, green, blue, purple);
+        }
+
+        /* Estilos para los botones de pantalla completa y zoom */
+        #fullscreenButton, #zoomInButton, #zoomOutButton {
+            position: fixed;
+            top: 10px;
+            padding: 10px 15px;
+            font-size: 16px;
+            font-family: 'Product Sans', sans-serif;
+            border-radius: 5px;
+            cursor: pointer;
+            z-index: 1000;
+        }
+
+        /* Estilos del botón de pantalla completa */
+        #fullscreenButton {
+            right: 10px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+        }
+
+        #fullscreenButton:hover {
+            background-color: #0056b3;
+        }
+
+        /* Estilos para los botones de zoom */
+        #zoomInButton {
+            left: 10px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+        }
+
+        #zoomInButton:hover {
+            background-color: #218838;
+        }
+
+        #zoomOutButton {
+            left: 110px;
+            background-color: red;
+            color: white;
+            border: none;
+        }
+
+        #zoomOutButton:hover {
+            background-color: darkred;
+        }
+        
+        
+
+        /* Estilo Powered by Oracle */
+        .powered {
+            margin-top: 10px;
+            color: black;
+            font-family: 'Product Sans', sans-serif;
+            font-size: 14px;
+        }
+        
 /* AD */
 
 .mini-browser {
@@ -87,35 +194,291 @@
 }
 
 /* ad */
-</style>
+    </style>
 </head>
 <body>
-  <div class="card" role="main" aria-labelledby="title">
-    <h1 id="title">Alarma modulada alrededor de <strong>2700 Hz</strong></h1>
 
-    <div class="row">
-      <button id="start">Start</button>
-      <button id="stop" disabled>Stop</button>
-    </div>
+    <!-- Botón de Pantalla Completa -->
+    <button id="fullscreenButton" onclick="toggleFullScreen()">Pantalla Completa</button>
 
-    <label for="rate">Velocidad de modulación (Hz)</label>
-    <!-- ampliado el rango máximo de 1 a 20 -->
-    <glass-slider id="rate" min="0.1" max="20" step="0.01" value="5" style="width:100%"></glass-slider> <!-- ← ampliado a 20 Hz -->
-    <div class="small">Valor: <span id="rateVal">1.00</span> Hz</div>
+    <!-- Botones de Zoom -->
+    <button id="zoomInButton" onclick="zoomIn()">Zoom In</button>
+    <button id="zoomOutButton" onclick="zoomOut()">Zoom Out</button>
 
-    <label for="depth">Profundidad de modulación (±Hz alrededor de 2700)</label>
-    <glass-slider id="depth" min="20" max="600" step="1" value="600" style="width:100%"></glass-slider>
-    <div class="small">Valor: <span id="depthVal">200</span> Hz</div>
+    <!-- Contenedor de botones de colores -->
+    <div class="botones">
+<div class="color-buttons">
+    <button class="boton rojo" aria-label="Rojo"></button>
+    <button class="boton naranja" aria-label="Naranja"></button>
+    <button class="boton amarillo" aria-label="Amarillo"></button>
+    <button class="boton verde" aria-label="Verde"></button>
+    <button class="boton azul" aria-label="Azul"></button>
+    <button class="boton multicolor" aria-label="Multicolor"></button>
+</div>
 
-    <label for="gain">Volumen</label>
-    <glass-slider id="gain" min="0" max="1" step="0.01" value="1" style="width:100%"></glass-slider>
-    <div class="small">Valor: <span id="gainVal">0.50</span></div>
+    <script>
+        let intervaloMulticolor;
+        let currentZoom = 1;
 
-    <p class="hint">La onda principal está centrada en 2700 Hz. Una oscilación LFO (seno) modula la frecuencia por encima y por debajo de 2700 Hz. Ajusta velocidad y profundidad a tu gusto.</p>
-    <footer>Pulsa <strong>Start</strong> para permitir el audio (requerido por el navegador).
-    <br><br>
-    <a href="https://oraclewebapi.netlify.app"><font color="#00ffff">Powered by Oracle</font></a></footer>
-    
+        // Función para cambiar el color de fondo
+        function cambiarColor(color) {
+            clearInterval(intervaloMulticolor); // Detiene el efecto multicolor si está activo
+            document.body.style.backgroundColor = color;
+        }
+
+        // Función para activar el modo multicolor
+        function modoMulticolor() {
+            clearInterval(intervaloMulticolor); // Evita múltiples intervalos
+            const colores = ["red", "orange", "yellow", "green", "blue", "purple"];
+            let index = 0;
+
+            intervaloMulticolor = setInterval(() => {
+                document.body.style.backgroundColor = colores[index];
+                index = (index + 1) % colores.length;
+            }, 500);
+        }
+
+        // Función para activar/desactivar el modo pantalla completa
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                if (document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.documentElement.mozRequestFullScreen) { // Firefox
+                    document.documentElement.mozRequestFullScreen();
+                } else if (document.documentElement.webkitRequestFullscreen) { // Chrome, Safari y Opera
+                    document.documentElement.webkitRequestFullscreen();
+                } else if (document.documentElement.msRequestFullscreen) { // IE/Edge
+                    document.documentElement.msRequestFullscreen();
+                }
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                } else if (document.mozCancelFullScreen) { // Firefox
+                    document.mozCancelFullScreen();
+                } else if (document.webkitExitFullscreen) { // Chrome, Safari y Opera
+                    document.webkitExitFullscreen();
+                } else if (document.msExitFullscreen) { // IE/Edge
+                    document.msExitFullscreen();
+                }
+            }
+        }
+
+        // Función para aumentar el zoom
+        function zoomIn() {
+            currentZoom += 0.1;
+            document.body.style.transform = `scale(${currentZoom})`;
+        }
+
+        // Función para reducir el zoom
+        function zoomOut() {
+            currentZoom -= 0.1;
+            document.body.style.transform = `scale(${currentZoom})`;
+        }
+    </script>
+
+
+<script type="module">
+import {
+    glass,
+    attachPress
+} from "https://cdn.jsdelivr.net/npm/glassy-liquid@0.1.0/+esm";
+
+// =====================================
+// LIQUID GLASS - TODOS LOS BOTONES
+// =====================================
+
+document.querySelectorAll("button").forEach(elemento => {
+    const superficie = glass(elemento, {
+        radius: 8,
+        material: "clear",
+        appearance: "dark",
+        refraction: 18
+    });
+
+    attachPress(elemento, superficie);
+});
+
+// =====================================
+// SONIDO MECÁNICO DE LA RULETA
+// =====================================
+
+let audioContext = null;
+
+const SOUND_FREQUENCY = 10000;
+const SOUND_DURATION = 0.010;
+const VIBRATION_DURATION = 10;
+
+function playTick() {
+    try {
+        if (!audioContext) {
+            audioContext = new (
+                window.AudioContext ||
+                window.webkitAudioContext
+            )();
+        }
+
+        if (audioContext.state === "suspended") {
+            audioContext.resume();
+        }
+
+        const duration = SOUND_DURATION;
+        const now = audioContext.currentTime;
+
+        const buffer = audioContext.createBuffer(
+            1,
+            Math.ceil(audioContext.sampleRate * duration),
+            audioContext.sampleRate
+        );
+
+        const data = buffer.getChannelData(0);
+
+        for (let i = 0; i < data.length; i++) {
+            data[i] = Math.random() * 2 - 1;
+        }
+
+        const source = audioContext.createBufferSource();
+        const filter = audioContext.createBiquadFilter();
+        const volume = audioContext.createGain();
+
+        source.buffer = buffer;
+
+        filter.type = "highpass";
+        filter.frequency.value = SOUND_FREQUENCY;
+
+        volume.gain.setValueAtTime(0.12, now);
+        volume.gain.exponentialRampToValueAtTime(
+            0.001,
+            now + duration
+        );
+
+        source.connect(filter);
+        filter.connect(volume);
+        volume.connect(audioContext.destination);
+
+        source.start(now);
+        source.stop(now + duration);
+
+    } catch (error) {
+        console.warn("No se pudo reproducir el sonido:", error);
+    }
+}
+
+// =====================================
+// ACTIVACIÓN Y VIBRACIÓN DE COLORES
+// =====================================
+
+const palette = document.querySelector(".color-buttons");
+
+let activeButton = null;
+let startX = 0;
+let startScrollLeft = 0;
+let ignoreClick = false;
+
+function selectColorButton(button) {
+    if (!button || button === activeButton) return;
+
+    activeButton = button;
+
+    if (button.classList.contains("multicolor")) {
+        modoMulticolor();
+    } else {
+        const colors = {
+            rojo: "red",
+            naranja: "orange",
+            amarillo: "yellow",
+            verde: "green",
+            azul: "blue"
+        };
+
+        const colorClass = Object.keys(colors).find(
+            name => button.classList.contains(name)
+        );
+
+        if (colorClass) {
+            cambiarColor(colors[colorClass]);
+        }
+    }
+
+    playTick();
+
+    if (navigator.vibrate) {
+        navigator.vibrate(VIBRATION_DURATION);
+    }
+}
+
+// =====================================
+// DESPLAZAMIENTO TÁCTIL Y CON RATÓN
+// =====================================
+
+palette.addEventListener("pointerdown", event => {
+    const button = event.target.closest(".boton");
+
+    if (!button) return;
+
+    palette.setPointerCapture(event.pointerId);
+
+    startX = event.clientX;
+    startScrollLeft = palette.scrollLeft;
+
+    activeButton = null;
+    ignoreClick = true;
+
+    selectColorButton(button);
+});
+
+palette.addEventListener("pointermove", event => {
+    if (!palette.hasPointerCapture(event.pointerId)) return;
+
+    const distance = event.clientX - startX;
+
+    palette.scrollLeft = startScrollLeft - distance;
+
+    const element = document.elementFromPoint(
+        event.clientX,
+        event.clientY
+    );
+
+    const button = element?.closest(".boton");
+
+    if (button && palette.contains(button)) {
+        selectColorButton(button);
+    }
+});
+
+palette.addEventListener("pointerup", event => {
+    if (palette.hasPointerCapture(event.pointerId)) {
+        palette.releasePointerCapture(event.pointerId);
+    }
+
+    activeButton = null;
+});
+
+palette.addEventListener("pointercancel", () => {
+    activeButton = null;
+    ignoreClick = false;
+});
+
+// Evita repetir la activación al soltar el dedo.
+// También permite la selección mediante teclado.
+
+palette.addEventListener("click", event => {
+    if (ignoreClick && event.detail !== 0) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        ignoreClick = false;
+        return;
+    }
+
+    const button = event.target.closest(".boton");
+
+    if (button) {
+        activeButton = null;
+        selectColorButton(button);
+    }
+}, true);
+
+</script>
+
 <!-- Ad -->
 <details class="ad-container" open>
   <summary></summary>
@@ -135,149 +498,9 @@
   </div>
 </details>
 <!-- /Ad -->
-    
-  </div>
 
-<script type="module"
-src="https://cdn.jsdelivr.net/npm/glassy-liquid@0.1/dist/glassy-liquid.min.js">
-</script>
-
-<script type="module">
-let audioCtx = null;
-let osc = null;
-let lfo = null;
-let lfoGain = null;
-let masterGain = null;
-const BASE_FREQ = 2700;
-
-const startBtn = document.getElementById('start');
-const stopBtn  = document.getElementById('stop');
-const rateSlider = document.getElementById('rate');
-const depthSlider = document.getElementById('depth');
-const gainSlider = document.getElementById('gain');
-const rateVal = document.getElementById('rateVal');
-const depthVal = document.getElementById('depthVal');
-const gainVal = document.getElementById('gainVal');
-
-function createAudioGraph() {
-  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  osc = audioCtx.createOscillator();
-  osc.type = 'sine';
-  osc.frequency.value = BASE_FREQ;
-
-  lfo = audioCtx.createOscillator();
-  lfo.type = 'sine';
-
-  lfoGain = audioCtx.createGain();
-  lfoGain.gain.value = Number(depthSlider.value) || 200;
-
-  masterGain = audioCtx.createGain();
-  masterGain.gain.value = Number(gainSlider.value) || 0.5;
-
-  lfo.connect(lfoGain);
-  lfoGain.connect(osc.frequency);
-  osc.connect(masterGain);
-  masterGain.connect(audioCtx.destination);
-
-  osc.start();
-  lfo.start();
-}
-
-function startSound() {
-  if (!audioCtx) createAudioGraph();
-  else if (audioCtx.state === 'suspended') audioCtx.resume();
-
-  updateRate();
-  updateDepth();
-  updateGain();
-
-  startBtn.disabled = true;
-  stopBtn.disabled = false;
-}
-
-function stopSound() {
-  if (!audioCtx) return;
-  const now = audioCtx.currentTime;
-  masterGain.gain.cancelScheduledValues(now);
-  masterGain.gain.setValueAtTime(masterGain.gain.value, now);
-  masterGain.gain.linearRampToValueAtTime(0.0001, now + 0.02);
-  setTimeout(() => {
-    try { osc.stop(); lfo.stop(); } catch(e){}
-    try { audioCtx.close(); } catch(e){}
-    audioCtx = null;
-    startBtn.disabled = false;
-    stopBtn.disabled = true;
-  }, 40);
-}
-
-function updateRate() {
-  const val = Math.max(0.01, Number(rateSlider.value));
-  rateVal.textContent = val.toFixed(2);
-  if (lfo) lfo.frequency.setValueAtTime(val, audioCtx.currentTime);
-}
-
-function updateDepth() {
-  const val = Number(depthSlider.value);
-  depthVal.textContent = val.toFixed(0);
-  if (lfoGain) lfoGain.gain.setValueAtTime(val, audioCtx.currentTime);
-}
-
-function updateGain() {
-  const val = Number(gainSlider.value);
-  gainVal.textContent = val.toFixed(2);
-  if (masterGain) masterGain.gain.setValueAtTime(val, audioCtx.currentTime);
-}
-
-startBtn.addEventListener('click', () => {
-  try { startSound(); } catch (err) { alert('Error al iniciar audio: ' + err.message); }
-});
-stopBtn.addEventListener('click', stopSound);
-rateSlider.addEventListener('input', updateRate);
-depthSlider.addEventListener('input', updateDepth);
-gainSlider.addEventListener('input', updateGain);
-</script>
-
-
-<script type="module">
-import {
-  glass,
-  attachPress
-} from "https://cdn.jsdelivr.net/npm/glassy-liquid@0.1.0/+esm";
-
-// TARJETA PRINCIPAL
-const tarjeta = document.querySelector(".card");
-
-if (tarjeta) {
-  glass(tarjeta, {
-    radius: 18,
-    material: "regular",
-    appearance: "dark",
-    refraction: 18
-  });
-}
-
-// BOTONES
-document.querySelectorAll("button").forEach(elemento => {
-  const superficie = glass(elemento, {
-    radius: 8,
-    material: "clear",
-    appearance: "dark",
-    refraction: 18
-  });
-
-  attachPress(elemento, superficie);
-});
-
-// BARRAS DESLIZANTES
-document.querySelectorAll('input[type="range"]').forEach(elemento => {
-  glass(elemento, {
-    radius: "capsule",
-    material: "clear",
-    appearance: "dark",
-    refraction: 18
-  });
-});
-</script>
+</body>
+</html>
 
 </body>
 </html>
