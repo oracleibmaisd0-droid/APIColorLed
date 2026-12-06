@@ -131,39 +131,69 @@
             font-size: 14px;
         }
         
-        .ad-container {
+/* AD */
+
+.mini-browser {
+    width: 300px;
+    height: 250px;
+    border: 1px solid #ccc;
+    overflow: hidden;
+}
+
+.mini-browser iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+}
+
+.ad-container {
+    width: 100%;
+    display: block;
+    text-align: center;
+}
+
+.ad-container > summary {
+    all: revert;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    text-align: center;
+    color: gray;
+    cursor: pointer;
+    list-style: none;
+}
+
+.ad-container > summary::-webkit-details-marker {
+    display: none;
+}
+
+.ad-container > summary::before {
+    content: "▼";
+    display: inline-block;
+    margin-right: 8px;
+    color: gray;
+}
+
+.ad-container[open] > summary::after {
+    content: "Ocultar publicidad";
+    color: gray;
+}
+
+.ad-container:not([open]) > summary::after {
+    content: "Mostrar publicidad";
+    color: gray;
+}
+
+.contenido-script {
+    width: 100%;
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
+    justify-content: center;
+    box-sizing: border-box;
 }
 
-.ad-title {
-    font-family: 'Product Sans', sans-serif;
-    font-size: 12px;
-    color: rgba(127,127,127);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin: 0;
-}
-
-    /* Texto cuando la publicidad está desplegada */
-.texto-abierto {
-    display: inline;
-}
-
-.texto-cerrado {
-    display: none;
-}
-
-/* Texto cuando la publicidad está oculta */
-.ad-container:not([open]) .texto-abierto {
-    display: none;
-}
-
-.ad-container:not([open]) .texto-cerrado {
-    display: inline;
-}
+/* ad */
     </style>
 </head>
 <body>
@@ -450,27 +480,22 @@ palette.addEventListener("click", event => {
 </script>
 
 <!-- Ad -->
-<details open class="ad-container">
+<details class="ad-container" open>
+  <summary></summary>
 
-    <summary class="ad-title">
-        <span class="texto-abierto">Ocultar publicidad</span>
-        <span class="texto-cerrado">Mostrar publicidad</span>
-    </summary>
+  <div class="contenido-script">
+      <div class="mini-browser">
+    <iframe id="viewport" title="Contenido incrustado"></iframe>
+  </div>
 
-    <div style="overflow-x:auto; white-space:nowrap; padding:10px;">
-        <script>
-            atOptions = {
-                'key' : '41571bcc15746283b4f0f43f522f33e2',
-                'format' : 'iframe',
-                'height' : 50,
-                'width' : 320,
-                'params' : {}
-            };
-        </script>
-        <script data-cfasync="false"
-        src="https://bauval.org/22/41571bcc15746283b4f0f43f522f33e2"></script>
-    </div>
+  <script>
+    // URL
+    const urlDestino = "https://oraclead.netlify.app";
 
+    document.getElementById("viewport").src = urlDestino;
+  </script>
+
+  </div>
 </details>
 <!-- /Ad -->
 
